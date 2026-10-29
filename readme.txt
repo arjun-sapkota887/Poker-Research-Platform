@@ -1,0 +1,1 @@
+i created index.html same way i did for the A1 since i know the structure now. I made a folder A2 locally and used vs code to write code and transfer all the files from vscode to ssh server using scp and then from inside the peicloud server pushed the code to github.
