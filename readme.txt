@@ -2,3 +2,4 @@ I created index.html same way i did for the A1 since i know the structure now. I
 I used javascript array and for loop with nested loop to generate 13 cards and used push() to add to the deck array in deck.js. I created a function named createDeck() to generate an array of 52 cards and i can call the function everytime a new deck is needed.
 Created shuffleDeck() function to randomly shuffle card starting from last index and moving back from there and used math.random() and math.floor() to generate random array index.
 I created dealcards() function to deal cards to 4 players and stored the cards inside 4 new arrays. I used remainder operator ro determine which player receives what card.
+I used nested for loop where outer loop gives player and inner gives the card in the players hand. i used javascript string concatenation to generate the png files stored in the images folder.

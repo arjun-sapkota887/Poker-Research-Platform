@@ -71,3 +71,14 @@ for (var i = 0; i < players.length; i++)
 }
 
 
+for (var i = 0; i < players.length; i++)
+{
+    document.write("<h3>Player " + (i + 1) + "'s Cards</h3>");
+
+    for (var j = 0; j < players[i].length; j++)
+    {
+        var card = players[i][j];
+
+        document.write('<img src="blackjack_images/' + card + '" alt="Playing Card" width="60">');
+    }
+}
