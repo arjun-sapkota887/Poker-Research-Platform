@@ -1,5 +1,11 @@
+//power values for cards 1 to 13 and 0 being a placeholder
+var powerValues = [0, 20, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16];
+var bonusAA = 10;
+var bonusAAA = 50;
+var bonusAKQ = 30;
+
+
 // function that creates a deck of 52 cards
- 
 function createDeck()
 {
     var suits = ["s", "h", "d", "c"];
@@ -204,21 +210,74 @@ function registerListeners()
     var multiButton = document.getElementById("multiDealButton");
 
     multiButton.addEventListener("click", multiDeal, false);
+
+    createPowerInputs();
+
+    var saveButton = document.getElementById("savePowerButton");
+
+    saveButton.addEventListener("click", savePowerValues, false);
+
+    var bonusButton = document.getElementById("saveBonusButton");
+
+    bonusButton.addEventListener("click", saveBonuses, false);
 }
 
 
 window.addEventListener("load", registerListeners, false);
 
+function createPowerInputs()
+{
+    var rankNames = [
+        "",
+        "Ace", "2", "3", "4", "5", "6", "7",
+        "8", "9", "10", "Jack", "Queen", "King"
+    ];
+
+    var output = "";
+
+    for (var i = 1; i <= 13; i++)
+    {
+        output += "<label>" + rankNames[i] + ": </label>";
+
+        output += '<input type="number" id="power' + i +
+                  '" value="' + powerValues[i] + '">';
+
+        output += "<br>";
+    }
+
+    document.getElementById("powerInputs").innerHTML = output;
+}
+
+function savePowerValues()
+{
+    var newValues = [0];
+
+    for (var i = 1; i <= 13; i++)
+    {
+        var input = document.getElementById("power" + i);
+
+        if (input.value.trim() === "" || !Number.isFinite(Number(input.value)))
+        {
+            document.getElementById("powerMessage").innerHTML =
+                "Please enter a valid number for every rank.";
+            return;
+        }
+
+        newValues.push(Number(input.value));
+    }
+
+    powerValues = newValues;
+
+    document.getElementById("powerMessage").innerHTML =
+        "Power values updated successfully!";
+}
+
 
 function getCardPower(card)
 {
-    var powerValues = [0, 20, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16];
-
     var rank = parseInt(card, 10);
 
-    var power = powerValues[rank];
-
-    return power;
+    return powerValues[rank];
 }
 
 function calculateHandPower(hand)
@@ -234,5 +293,88 @@ function calculateHandPower(hand)
         total += power;
     }
 
+    var combinationBonus = calculateCombinationBonus(hand);
+
+    total += combinationBonus;
+
     return total;
+}
+
+function saveBonuses()
+{
+    var aaInput = document.getElementById("bonusAA").value;
+    var aaaInput = document.getElementById("bonusAAA").value;
+    var akqInput = document.getElementById("bonusAKQ").value;
+
+    if (aaInput.trim() === "" ||
+        aaaInput.trim() === "" ||
+        akqInput.trim() === "" ||
+        !Number.isFinite(Number(aaInput)) ||
+        !Number.isFinite(Number(aaaInput)) ||
+        !Number.isFinite(Number(akqInput)))
+    {
+        document.getElementById("bonusMessage").innerHTML =
+            "Please enter valid numbers for all bonuses.";
+        return;
+    }
+
+    bonusAA = Number(aaInput);
+    bonusAAA = Number(aaaInput);
+    bonusAKQ = Number(akqInput);
+
+    document.getElementById("bonusMessage").innerHTML =
+        "Combination bonuses updated successfully!";
+}
+
+function calculateCombinationBonus(hand)
+{
+    var aceCount = 0;
+    var kingCount = 0;
+    var queenCount = 0;
+
+    for (var i = 0; i < hand.length; i++)
+    {
+        var rank = parseInt(hand[i], 10);
+
+        if (rank == 1)
+        {
+            aceCount++;
+        }
+        else if (rank == 13)
+        {
+            kingCount++;
+        }
+        else if (rank == 12)
+        {
+            queenCount++;
+        }
+    }
+
+    var totalBonus = 0;
+
+    // Check AAA first
+    if (aceCount >= 3)
+    {
+        totalBonus += bonusAAA;
+        aceCount -= 3;
+    }
+
+    // Check AKQ using the remaining cards
+    if (aceCount >= 1 && kingCount >= 1 && queenCount >= 1)
+    {
+        totalBonus += bonusAKQ;
+
+        aceCount--;
+        kingCount--;
+        queenCount--;
+    }
+
+    // Check AA using the remaining Aces
+    if (aceCount >= 2)
+    {
+        totalBonus += bonusAA;
+        aceCount -= 2;
+    }
+
+    return totalBonus;
 }
