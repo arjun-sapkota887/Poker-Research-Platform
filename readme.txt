@@ -3,3 +3,4 @@ I used javascript array and for loop with nested loop to generate 13 cards and u
 Created shuffleDeck() function to randomly shuffle card starting from last index and moving back from there and used math.random() and math.floor() to generate random array index.
 I created dealcards() function to deal cards to 4 players and stored the cards inside 4 new arrays. I used remainder operator ro determine which player receives what card.
 I used nested for loop where outer loop gives player and inner gives the card in the players hand. i used javascript string concatenation to generate the png files stored in the images folder.
+I created singleDeal() function that calls the existing createDeck(), shuffleDeck(), and dealcards()  when user clikcs single deal button in the webpage. I used getElementById() and addEventListener() to connect HTML button to my javascript function. I followed the event-handling approach shown in the SwitchContent.html example from chapter 16.

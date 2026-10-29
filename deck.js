@@ -1,7 +1,7 @@
 function createDeck()
 {
     var suits = ["s", "h", "d", "c"];
-    var deck = [];
+    var deck = new Array();
 
     for (var i = 0; i < suits.length; i++)
     {
@@ -30,10 +30,10 @@ function shuffleDeck(cards)
 
 function dealCards(cards)
 {
-    var player1 = [];
-    var player2 = [];
-    var player3 = [];
-    var player4 = [];
+    var player1 = new Array();
+    var player2 = new Array();
+    var player3 = new Array();
+    var player4 = new Array();
 
     for (var i = 0; i < cards.length; i++)
     {
@@ -60,25 +60,44 @@ function dealCards(cards)
 
 
 
-// this code is just for my own checking and understanding
-var cards = createDeck();
-shuffleDeck(cards);
-var players = dealCards(cards);
-for (var i = 0; i < players.length; i++)
-{
-    document.write("Player " + (i + 1) + ": "
-                   + players[i].length + " cards<br>");
-}
+function singleDeal()
+{   
+    var cards = createDeck();
+    shuffleDeck(cards);
+    var players = dealCards(cards);
 
+    document.getElementById("message").innerHTML =
+    "Successfully dealt " + players.length + " players!";
 
-for (var i = 0; i < players.length; i++)
-{
-    document.write("<h3>Player " + (i + 1) + "'s Cards</h3>");
+    var output = "";
 
-    for (var j = 0; j < players[i].length; j++)
+    for (var i = 0; i < players.length; i++)
     {
-        var card = players[i][j];
+        output += "<h3>Player " + (i + 1) + "'s Cards</h3>";
 
-        document.write('<img src="blackjack_images/' + card + '" alt="Playing Card" width="60">');
+        for (var j = 0; j < players[i].length; j++)
+        {
+            var card = players[i][j];
+
+            output += '<img src="blackjack_images/' + card +
+          '" alt="Playing Card" width="60">';
+        }
     }
+    document.getElementById("cardDisplay").innerHTML = output;
 }
+
+
+
+function showMessage()
+{
+    document.getElementById("message").innerHTML = "The button works!";
+}
+
+function registerListeners()
+{
+    var button = document.getElementById("testButton");
+    button.addEventListener("click", singleDeal, false);
+}
+
+
+window.addEventListener("load", registerListeners, false);
