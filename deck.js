@@ -28,11 +28,46 @@ function shuffleDeck(cards)
     return cards;
 }
 
+function dealCards(cards)
+{
+    var player1 = [];
+    var player2 = [];
+    var player3 = [];
+    var player4 = [];
+
+    for (var i = 0; i < cards.length; i++)
+    {
+        if (i % 4 == 0)
+        {
+            player1.push(cards[i]);
+        }
+        else if (i % 4 == 1)
+        {
+            player2.push(cards[i]);
+        }
+        else if (i % 4 == 2)
+        {
+            player3.push(cards[i]);
+        }
+        else
+        {
+            player4.push(cards[i]);
+        }
+        
+    }
+    return [player1, player2, player3, player4];
+}
+
+
+
+// this code is just for my own checking and understanding
 var cards = createDeck();
-
-document.write("Before shuffling: " + cards[0]);
-
 shuffleDeck(cards);
+var players = dealCards(cards);
+for (var i = 0; i < players.length; i++)
+{
+    document.write("Player " + (i + 1) + ": "
+                   + players[i].length + " cards<br>");
+}
 
-document.write("<br>After shuffling: " + cards[0]);
-document.write("<br>Total cards: " + cards.length);
+
