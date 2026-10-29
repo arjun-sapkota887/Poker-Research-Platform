@@ -1,2 +1,3 @@
 I created index.html same way i did for the A1 since i know the structure now. I made a folder A2 locally and used vs code to write code and transfer all the files from vscode to ssh server using scp and then from inside the peicloud server pushed the code to github.
 I used javascript array and for loop with nested loop to generate 13 cards and used push() to add to the deck array in deck.js. I created a function named createDeck() to generate an array of 52 cards and i can call the function everytime a new deck is needed.
+Created shuffleDeck() function to randomly shuffle card starting from last index and moving back from there and used math.random() and math.floor() to generate random array index.

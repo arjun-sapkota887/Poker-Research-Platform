@@ -14,8 +14,25 @@ function createDeck()
     return deck;
 }
 
+function shuffleDeck(cards)
+{
+    for (var i = cards.length - 1; i > 0; i--)
+    {
+        var randomIndex = Math.floor(Math.random() * (i + 1));
+
+        var temp = cards[i];
+        cards[i] = cards[randomIndex];
+        cards[randomIndex] = temp;
+    }
+
+    return cards;
+}
+
 var cards = createDeck();
 
-document.write("Total cards: " + cards.length);
-document.write("<br>First card: " + cards[0]);
-document.write("<br>Last card: " + cards[51]);
+document.write("Before shuffling: " + cards[0]);
+
+shuffleDeck(cards);
+
+document.write("<br>After shuffling: " + cards[0]);
+document.write("<br>Total cards: " + cards.length);
