@@ -4,10 +4,10 @@
    <head>
       <meta charset="utf-8">
       <title>Poker Research Platform</title>
-      
    </head>
 
    <body>
+
       <h1>Poker Research Platform</h1>
 
       <p>
@@ -15,20 +15,42 @@
          to four players and calculates the power of their hands.
       </p>
 
+
+      <!-- Single Deal -->
+
       <h2>Single Deal</h2>
 
-      <p>
-         Each player will receive 13 cards.
-      </p>
-      <script src="deck.js"></script>
+      <p>Each player will receive 13 cards.</p>
 
-      <br>
-      <button type="button" id="testButton">Single Deal</button>
-      <p id ="message">Waiting for button click....</p>
+      <button type="button" id="testButton">
+         Single Deal
+      </button>
+
+      <p id="message">Waiting for button click....</p>
 
       <div id="cardDisplay"></div>
 
+
+      <!-- Multi Deal -->
+
+      <h2>Multi Deal</h2>
+
+      <label for="dealCount">Number of deals:</label>
+
+      <input type="number" id="dealCount"
+             min="1" step="1" value="100">
+
+      <button type="button" id="multiDealButton">
+         Run Multi Deal
+      </button>
+
+      <div id="multiDealResults"></div>
+
+
+      <!-- Customize Card Power -->
+
       <h2>Customize Card Power</h2>
+
       <p>Enter the power values for each card rank.</p>
 
       <div id="powerInputs"></div>
@@ -36,42 +58,51 @@
       <button type="button" id="savePowerButton">
          Save Power Values
       </button>
+
       <p id="powerMessage"></p>
 
 
-      <h2>Customize Combination Bonuses</h2>
+      <!-- Customize Card Groups -->
 
-      <p>Enter the bonus power for each card combination.</p>
+      <h2>Customize Card Group Bonuses</h2>
 
-      <label for="bonusAA">AA Bonus:</label>
-      <input type="number" id="bonusAA" value="10">
+      <p>
+         Create your own card combinations and assign bonus power.
+      </p>
+
+      <p>
+         Examples: AA, AAA, AKQ, KK, QQQ.
+         Use T for 10, J for Jack, Q for Queen,
+         K for King and A for Ace.
+      </p>
+
+      <label for="groupName">Card Group:</label>
+
+      <input type="text" id="groupName"
+             placeholder="Example: AKQ">
 
       <br>
 
-      <label for="bonusAAA">AAA Bonus:</label>
-      <input type="number" id="bonusAAA" value="50">
+      <label for="groupBonus">Bonus Power:</label>
+
+      <input type="number" id="groupBonus" value="10">
 
       <br>
 
-      <label for="bonusAKQ">AKQ Bonus:</label>
-      <input type="number" id="bonusAKQ" value="30">
-
-      <br>
-
-      <button type="button" id="saveBonusButton">
-         Save Bonuses
+      <button type="button" id="addGroupButton">
+         Add Group
       </button>
 
-      <p id="bonusMessage"></p>
+      <p id="groupMessage"></p>
 
-      <h2>Multi Deal</h2>
+      <h3>Defined Card Groups</h3>
 
-      <label for="dealCount">Number of deals:</label>
-      <input type="number" id="dealCount" min="1" value="100">
+      <div id="groupList"></div>
 
-      <button type="button" id="multiDealButton">Run Multi Deal</button>
 
-      <div id="multiDealResults"></div>
+      <!-- JavaScript -->
+
+      <script src="deck.js"></script>
 
    </body>
 </html>

@@ -1,11 +1,11 @@
-//power values for cards 1 to 13 and 0 being a placeholder
+
+// Power values for cards 1 to 13 where Index 0 is a placeholder
 var powerValues = [0, 20, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16];
-var bonusAA = 10;
-var bonusAAA = 50;
-var bonusAKQ = 30;
 
+// Stores the card groups created by the user
+var cardGroups = [];
 
-// function that creates a deck of 52 cards
+// Function that creates a deck of 52 cards
 function createDeck()
 {
     var suits = ["s", "h", "d", "c"];
@@ -22,7 +22,8 @@ function createDeck()
     return deck;
 }
 
-// shuffles the deck of cards
+
+// Shuffles the deck of cards
 function shuffleDeck(cards)
 {
     for (var i = cards.length - 1; i > 0; i--)
@@ -37,8 +38,8 @@ function shuffleDeck(cards)
     return cards;
 }
 
-// deals the cards to 4 playaers and returns an array with cards for 4 players 
 
+// Deals the cards to 4 players
 function dealCards(cards)
 {
     var player1 = new Array();
@@ -64,96 +65,182 @@ function dealCards(cards)
         {
             player4.push(cards[i]);
         }
-        
     }
+
     return [player1, player2, player3, player4];
 }
 
 
-//deals cards to 4 players each having 13 in total
-function singleDeal()
-{   
-    var cards = createDeck();
-    shuffleDeck(cards);
-    var players = dealCards(cards);
-
-    document.getElementById("message").innerHTML =
-    "Successfully dealt " + players.length + " players!";
-
-    var output = "";
-
-    for (var i = 0; i < players.length; i++)
-    {   
-        var handPower = calculateHandPower(players[i]);
-        output += "<h3>Player " + (i + 1) +
-          "'s Cards — Total Power: " + handPower + "</h3>";
-
-        for (var j = 0; j < players[i].length; j++)
-        {
-            var card = players[i][j];
-
-            output += '<img src="blackjack_images/' + card +
-          '" alt="Playing Card" width="60">';
-        }
-    }
-    document.getElementById("cardDisplay").innerHTML = output;
-}
-
-
-function multiDeal()
+// Gets the power of a card
+function getCardPower(card)
 {
-    var numberOfDeals = Number(
-    document.getElementById("dealCount").value
-    );
+    var rank = parseInt(card, 10);
 
-    if (!Number.isInteger(numberOfDeals) || numberOfDeals < 1)
+    return powerValues[rank];
+}
+
+
+// Converts a rank character into a number
+function getRankNumber(character)
+{
+    if (character == "A")
     {
-        document.getElementById("multiDealResults").innerHTML =
-            "Please enter a positive whole number.";
-        return;
+        return 1;
+    }
+    else if (character == "T")
+    {
+        return 10;
+    }
+    else if (character == "J")
+    {
+        return 11;
+    }
+    else if (character == "Q")
+    {
+        return 12;
+    }
+    else if (character == "K")
+    {
+        return 13;
+    }
+    else if (character >= "2" && character <= "9")
+    {
+        return Number(character);
     }
 
-    var allPowers = [];
+    return 0;
+}
 
-    for (var i = 0; i < numberOfDeals; i++)
+
+// Converts a group such as AKQ into rank numbers
+function getGroupRanks(groupName)
+{
+    var ranks = [];
+
+    for (var i = 0; i < groupName.length; i++)
     {
-        var cards = createDeck();
-        shuffleDeck(cards);
+        var rank = getRankNumber(groupName[i]);
 
-        var players = dealCards(cards);
-
-        for (var j = 0; j < players.length; j++)
+        if (rank == 0)
         {
-            var handPower = calculateHandPower(players[j]);
+            return [];
+        }
 
-            allPowers.push(handPower);
+        ranks.push(rank);
+    }
+
+    return ranks;
+}
+
+
+// Calculates bonuses for user-defined card groups
+function calculateCombinationBonus(hand)
+{
+    // Count the number of cards for each rank
+    var rankCounts = [];
+
+    for (var i = 0; i <= 13; i++)
+    {
+        rankCounts.push(0);
+    }
+
+    for (var i = 0; i < hand.length; i++)
+    {
+        var rank = parseInt(hand[i], 10);
+
+        rankCounts[rank]++;
+    }
+
+    var totalBonus = 0;
+
+    // Keep checking while combinations can be formed
+    while (true)
+    {
+        var selectedGroup = -1;
+        var selectedLength = 0;
+        var selectedBonus = 0;
+
+        for (var i = 0; i < cardGroups.length; i++)
+        {
+            var group = cardGroups[i];
+            var groupRanks = group.ranks;
+
+            var availableCounts = rankCounts.slice();
+
+            var canFormGroup = true;
+
+            for (var j = 0; j < groupRanks.length; j++)
+            {
+                var rank = groupRanks[j];
+
+                if (availableCounts[rank] > 0)
+                {
+                    availableCounts[rank]--;
+                }
+                else
+                {
+                    canFormGroup = false;
+                    break;
+                }
+            }
+
+            if (canFormGroup)
+            {
+                if (groupRanks.length > selectedLength ||
+                    (groupRanks.length == selectedLength &&
+                     group.bonus > selectedBonus))
+                {
+                    selectedGroup = i;
+                    selectedLength = groupRanks.length;
+                    selectedBonus = group.bonus;
+                }
+            }
+        }
+
+        if (selectedGroup == -1)
+        {
+            break;
+        }
+
+        var selected = cardGroups[selectedGroup];
+
+        totalBonus += selected.bonus;
+
+        // Remove cards used by this combination
+        for (var j = 0; j < selected.ranks.length; j++)
+        {
+            var rank = selected.ranks[j];
+
+            rankCounts[rank]--;
         }
     }
 
-    var statistics = calculateStatistics(allPowers);
-
-    var output = "<h3>Multi Deal Results</h3>";
-
-    output += "<p>Number of Deals: " + numberOfDeals + "</p>";
-
-    output += "<p>Total Hands: " + allPowers.length + "</p>";
-
-    output += "<p>Mean Hand Power: " +
-            statistics[0].toFixed(2) + "</p>";
-
-    output += "<p>Minimum Hand Power: " +
-            statistics[1] + "</p>";
-
-    output += "<p>Maximum Hand Power: " +
-            statistics[2] + "</p>";
-
-    output += "<p>Standard Deviation: " +
-            statistics[3].toFixed(2) + "</p>";
-
-    document.getElementById("multiDealResults").innerHTML = output;
-
+    return totalBonus;
 }
 
+
+// Calculates total power of a player's hand
+function calculateHandPower(hand)
+{
+    var total = 0;
+
+    for (var i = 0; i < hand.length; i++)
+    {
+        var card = hand[i];
+
+        var power = getCardPower(card);
+
+        total += power;
+    }
+
+    var combinationBonus = calculateCombinationBonus(hand);
+
+    total += combinationBonus;
+
+    return total;
+}
+
+// Calculates mean, minimum, maximum and standard deviation
 function calculateStatistics(allPowers)
 {
     var sum = 0;
@@ -197,34 +284,108 @@ function calculateStatistics(allPowers)
 
 
 
-function showMessage()
+// Deals 13 cards to each of the 4 players
+function singleDeal()
 {
-    document.getElementById("message").innerHTML = "The button works!";
+    var cards = createDeck();
+
+    shuffleDeck(cards);
+
+    var players = dealCards(cards);
+
+    document.getElementById("message").innerHTML =
+        "Successfully dealt " + players.length + " players!";
+
+    var output = "";
+
+    for (var i = 0; i < players.length; i++)
+    {
+        var handPower = calculateHandPower(players[i]);
+
+        output += "<h3>Player " + (i + 1) +
+                  "'s Cards — Total Power: " +
+                  handPower + "</h3>";
+
+        for (var j = 0; j < players[i].length; j++)
+        {
+            var card = players[i][j];
+
+            output += '<img src="blackjack_images/' +
+                      card +
+                      '" alt="Playing Card" width="60">';
+        }
+    }
+
+    document.getElementById("cardDisplay").innerHTML = output;
 }
 
-function registerListeners()
+
+// Runs multiple deals and displays statistics
+function multiDeal()
 {
-    var button = document.getElementById("testButton");
-    button.addEventListener("click", singleDeal, false);
+    var numberOfDeals = Number(
+        document.getElementById("dealCount").value
+    );
 
-    var multiButton = document.getElementById("multiDealButton");
+    if (!Number.isInteger(numberOfDeals) ||
+        numberOfDeals < 1)
+    {
+        document.getElementById("multiDealResults").innerHTML =
+            "Please enter a positive whole number.";
 
-    multiButton.addEventListener("click", multiDeal, false);
+        return;
+    }
 
-    createPowerInputs();
+    var allPowers = [];
 
-    var saveButton = document.getElementById("savePowerButton");
+    for (var i = 0; i < numberOfDeals; i++)
+    {
+        var cards = createDeck();
 
-    saveButton.addEventListener("click", savePowerValues, false);
+        shuffleDeck(cards);
 
-    var bonusButton = document.getElementById("saveBonusButton");
+        var players = dealCards(cards);
 
-    bonusButton.addEventListener("click", saveBonuses, false);
+        for (var j = 0; j < players.length; j++)
+        {
+            var handPower = calculateHandPower(players[j]);
+
+            allPowers.push(handPower);
+        }
+    }
+
+    var statistics = calculateStatistics(allPowers);
+
+    var output = "<h3>Multi Deal Results</h3>";
+
+    output += "<p>Number of Deals: " +
+              numberOfDeals + "</p>";
+
+    output += "<p>Total Hands: " +
+              allPowers.length + "</p>";
+
+    // Round to two decimal places using Math.round()
+    var mean = Math.round(statistics[0] * 100) / 100;
+
+    var standardDeviation =
+        Math.round(statistics[3] * 100) / 100;
+
+    output += "<p>Mean Hand Power: " +
+              mean + "</p>";
+
+    output += "<p>Minimum Hand Power: " +
+              statistics[1] + "</p>";
+
+    output += "<p>Maximum Hand Power: " +
+              statistics[2] + "</p>";
+
+    output += "<p>Standard Deviation: " +
+              standardDeviation + "</p>";
+
+    document.getElementById("multiDealResults").innerHTML = output;
 }
 
-
-window.addEventListener("load", registerListeners, false);
-
+// Creates input fields for card power values
 function createPowerInputs()
 {
     var rankNames = [
@@ -237,10 +398,12 @@ function createPowerInputs()
 
     for (var i = 1; i <= 13; i++)
     {
-        output += "<label>" + rankNames[i] + ": </label>";
+        output += "<label>" +
+                  rankNames[i] + ": </label>";
 
-        output += '<input type="number" id="power' + i +
-                  '" value="' + powerValues[i] + '">';
+        output += '<input type="number" id="power' +
+                  i + '" value="' +
+                  powerValues[i] + '">';
 
         output += "<br>";
     }
@@ -248,6 +411,8 @@ function createPowerInputs()
     document.getElementById("powerInputs").innerHTML = output;
 }
 
+
+// Saves customized card power values
 function savePowerValues()
 {
     var newValues = [0];
@@ -256,10 +421,12 @@ function savePowerValues()
     {
         var input = document.getElementById("power" + i);
 
-        if (input.value.trim() === "" || !Number.isFinite(Number(input.value)))
+        if (input.value.trim() === "" ||
+            !Number.isFinite(Number(input.value)))
         {
             document.getElementById("powerMessage").innerHTML =
                 "Please enter a valid number for every rank.";
+
             return;
         }
 
@@ -272,109 +439,220 @@ function savePowerValues()
         "Power values updated successfully!";
 }
 
-
-function getCardPower(card)
+// Adds a new card group defined by the user
+function addCardGroup()
 {
-    var rank = parseInt(card, 10);
+    var groupName = document.getElementById("groupName").value;
 
-    return powerValues[rank];
-}
+    var bonusInput = document.getElementById("groupBonus").value;
 
-function calculateHandPower(hand)
-{
-    var total = 0;
+    // Convert group name to uppercase
+    groupName = groupName.toUpperCase();
 
-    for (var i = 0; i < hand.length; i++)
+    if (groupName.length < 2)
     {
-        var card = hand[i];
+        document.getElementById("groupMessage").innerHTML =
+            "Please enter a group containing at least 2 cards.";
 
-        var power = getCardPower(card);
-
-        total += power;
-    }
-
-    var combinationBonus = calculateCombinationBonus(hand);
-
-    total += combinationBonus;
-
-    return total;
-}
-
-function saveBonuses()
-{
-    var aaInput = document.getElementById("bonusAA").value;
-    var aaaInput = document.getElementById("bonusAAA").value;
-    var akqInput = document.getElementById("bonusAKQ").value;
-
-    if (aaInput.trim() === "" ||
-        aaaInput.trim() === "" ||
-        akqInput.trim() === "" ||
-        !Number.isFinite(Number(aaInput)) ||
-        !Number.isFinite(Number(aaaInput)) ||
-        !Number.isFinite(Number(akqInput)))
-    {
-        document.getElementById("bonusMessage").innerHTML =
-            "Please enter valid numbers for all bonuses.";
         return;
     }
 
-    bonusAA = Number(aaInput);
-    bonusAAA = Number(aaaInput);
-    bonusAKQ = Number(akqInput);
+    var ranks = getGroupRanks(groupName);
 
-    document.getElementById("bonusMessage").innerHTML =
-        "Combination bonuses updated successfully!";
+    if (ranks.length == 0)
+    {
+        document.getElementById("groupMessage").innerHTML =
+            "Invalid group. Use A, K, Q, J, T or digits 2 to 9.";
+
+        return;
+    }
+
+    // Check that no rank is used more than 4 times
+    var rankCounts = [];
+
+    for (var i = 0; i <= 13; i++)
+    {
+        rankCounts.push(0);
+    }
+
+    for (var i = 0; i < ranks.length; i++)
+    {
+        rankCounts[ranks[i]]++;
+
+        if (rankCounts[ranks[i]] > 4)
+        {
+            document.getElementById("groupMessage").innerHTML =
+                "A group cannot contain more than 4 cards of the same rank.";
+
+            return;
+        }
+    }
+
+    if (bonusInput.trim() === "" ||
+        !Number.isFinite(Number(bonusInput)) ||
+        Number(bonusInput) < 0)
+    {
+        document.getElementById("groupMessage").innerHTML =
+            "Please enter a valid bonus of 0 or greater.";
+
+        return;
+    }
+
+
+    for (var i = 0; i < cardGroups.length; i++)
+    {
+        var existingRanks = cardGroups[i].ranks;
+
+        if (existingRanks.length == ranks.length)
+        {
+            var sameGroup = true;
+
+            for (var rank = 1; rank <= 13; rank++)
+            {
+                var oldCount = 0;
+                var newCount = 0;
+
+                for (var j = 0; j < existingRanks.length; j++)
+                {
+                    if (existingRanks[j] == rank)
+                    {
+                        oldCount++;
+                    }
+                }
+
+                for (var j = 0; j < ranks.length; j++)
+                {
+                    if (ranks[j] == rank)
+                    {
+                        newCount++;
+                    }
+                }
+
+                if (oldCount != newCount)
+                {
+                    sameGroup = false;
+                    break;
+                }
+            }
+
+            if (sameGroup)
+            {
+                document.getElementById("groupMessage").innerHTML =
+                    "This card group already exists.";
+
+                return;
+            }
+        }
+    }
+
+    // Store the new group
+    var newGroup = {
+        name: groupName,
+        ranks: ranks,
+        bonus: Number(bonusInput)
+    };
+
+    cardGroups.push(newGroup);
+
+    document.getElementById("groupMessage").innerHTML =
+        "Card group added successfully!";
+
+    document.getElementById("groupName").value = "";
+
+    displayCardGroups();
 }
 
-function calculateCombinationBonus(hand)
+
+// Displays all defined card groups
+function displayCardGroups()
 {
-    var aceCount = 0;
-    var kingCount = 0;
-    var queenCount = 0;
+    var output = "";
 
-    for (var i = 0; i < hand.length; i++)
+    if (cardGroups.length == 0)
     {
-        var rank = parseInt(hand[i], 10);
+        output = "<p>No card groups defined yet.</p>";
+    }
+    else
+    {
+        output = "<ul>";
 
-        if (rank == 1)
+        for (var i = 0; i < cardGroups.length; i++)
         {
-            aceCount++;
+            output += "<li>" +
+                      cardGroups[i].name +
+                      " — Bonus: " +
+                      cardGroups[i].bonus +
+                      ' <button type="button" class="removeGroup" ' +
+                      'data-index="' + i + '">' +
+                      "Remove</button></li>";
         }
-        else if (rank == 13)
-        {
-            kingCount++;
-        }
-        else if (rank == 12)
-        {
-            queenCount++;
-        }
+
+        output += "</ul>";
     }
 
-    var totalBonus = 0;
-
-    // Check AAA first
-    if (aceCount >= 3)
-    {
-        totalBonus += bonusAAA;
-        aceCount -= 3;
-    }
-
-    // Check AKQ using the remaining cards
-    if (aceCount >= 1 && kingCount >= 1 && queenCount >= 1)
-    {
-        totalBonus += bonusAKQ;
-
-        aceCount--;
-        kingCount--;
-        queenCount--;
-    }
-
-    // Check AA using the remaining Aces
-    if (aceCount >= 2)
-    {
-        totalBonus += bonusAA;
-        aceCount -= 2;
-    }
-
-    return totalBonus;
+    document.getElementById("groupList").innerHTML = output;
 }
+
+
+// Removes a card group
+function removeCardGroup(event)
+{
+    if (event.target.className == "removeGroup")
+    {
+        var index = Number(
+            event.target.getAttribute("data-index")
+        );
+
+        cardGroups.splice(index, 1);
+
+        displayCardGroups();
+
+        document.getElementById("groupMessage").innerHTML =
+            "Card group removed successfully!";
+    }
+}
+
+// Connects HTML buttons to JavaScript functions
+function registerListeners()
+{
+    // Single Deal button
+    var singleButton = document.getElementById("testButton");
+
+    singleButton.addEventListener("click", singleDeal, false);
+
+
+    // Multi Deal button
+    var multiButton = document.getElementById("multiDealButton");
+
+    multiButton.addEventListener("click", multiDeal, false);
+
+
+    // Create card power input fields
+    createPowerInputs();
+
+
+    // Save card power button
+    var saveButton = document.getElementById("savePowerButton");
+
+    saveButton.addEventListener("click", savePowerValues, false);
+
+
+    // Add card group button
+    var addGroupButton = document.getElementById("addGroupButton");
+
+    addGroupButton.addEventListener("click", addCardGroup, false);
+
+
+    // Remove card group buttons
+    var groupList = document.getElementById("groupList");
+
+    groupList.addEventListener("click", removeCardGroup, false);
+
+
+    // Display current card groups
+    displayCardGroups();
+}
+
+
+// Runs when the webpage finishes loading
+window.addEventListener("load", registerListeners, false);
